@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- Gives us caching, logging and DI abstractions from the shared framework, no extra NuGet packages. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PriceWise.Domain\PriceWise.Domain.csproj" />
+  </ItemGroup>
+</Project>
