@@ -6,7 +6,7 @@ When you want to buy something online, the first question is *"where is it cheap
 searching Amazon, Flipkart, Croma and others one by one. PriceWise searches them all at once, recognises the
 same product across stores even when each store words it differently, and highlights the best deal.
 
-> Status: backend and Angular frontend complete (demo data). Deployment coming next.
+> Status: backend and Angular frontend complete, with live prices. Deployed on Render, MongoDB Atlas and Netlify.
 
 ## Features
 
@@ -30,7 +30,7 @@ same product across stores even when each store words it differently, and highli
 | Cache | `IDistributedCache` (in-memory now, Redis-ready) |
 | Tests | xUnit v3 |
 | DevOps | Docker (multi-stage), docker-compose, Git |
-| Hosting (planned, $0) | API on Render, MongoDB Atlas M0, frontend on Netlify |
+| Hosting ($0) | API on Render, MongoDB Atlas M0, frontend on Netlify |
 
 ## Architecture
 
@@ -184,11 +184,31 @@ dotnet user-secrets set "SerpApi:ApiKey" "<your key>" --project src/PriceWise.Ap
 
 In production, set the `SerpApi__ApiKey` environment variable on the host. Never commit the key.
 
+## Deployment ($0)
+
+| Part | Host | Config in this repo |
+|---|---|---|
+| API (Docker) | Render free web service, Singapore | [`render.yaml`](render.yaml), [`backend/Dockerfile`](backend/Dockerfile) |
+| Database | MongoDB Atlas M0 (free forever) | connection string as a Render secret |
+| Frontend | Netlify free | [`netlify.toml`](netlify.toml) |
+
+1. **MongoDB Atlas:** create a free M0 cluster and a database user, and allow access from anywhere (`0.0.0.0/0`;
+   Render's free plan has no fixed IP address). Copy the `mongodb+srv://…` connection string.
+2. **Render:** New > Blueprint > this repository. Render reads `render.yaml` and asks for the secrets:
+   `SerpApi__ApiKey`, `ConnectionStrings__Mongo`, and `Cors__AllowedOrigins__0` (the Netlify address; it can be
+   filled in after step 3).
+3. **Netlify:** Add new site > Import from Git > this repository. `netlify.toml` sets everything. The production
+   build calls the API at the address in `frontend/src/environments/environment.ts`.
+
+Every push to `main` redeploys both. The browser calls the Render API directly rather than through a Netlify
+proxy, because Netlify's proxy gives up after about 26 seconds and the free Render server sleeps after 15 minutes
+without traffic and can take up to a minute to wake. The site shows a "waking up" note while that happens.
+
 ## Roadmap
 
 - [x] Backend: search, matching, caching, MongoDB, tests, Docker
 - [x] Angular frontend (search, results, product comparison page)
-- [ ] Deploy: API on Render, MongoDB Atlas, frontend on Netlify
+- [x] Deploy: API on Render, MongoDB Atlas, frontend on Netlify
 - [ ] Price history in PostgreSQL + chart
 - [ ] Price-drop email alerts
 - [ ] A real shopping-data source

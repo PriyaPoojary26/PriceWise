@@ -42,6 +42,7 @@ type SearchState =
       }
       @case ('loading') {
         <p class="muted" role="status">Checking every store…</p>
+        <p class="muted slow-hint">Still working: the free server may be waking up, which can take up to a minute.</p>
         @for (i of [1, 2, 3]; track i) {
           <div class="card skeleton" aria-hidden="true"></div>
         }

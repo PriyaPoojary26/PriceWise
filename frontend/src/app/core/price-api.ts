@@ -31,7 +31,7 @@ export function describeError(error: unknown): string {
   }
   switch (error.status) {
     case 0:
-      return "Can't reach the PriceWise server. Check your connection, or start the API if you're running it locally.";
+      return "Can't reach the PriceWise server. It may be waking up (the free server sleeps when idle), so please try again in a minute.";
     case 400: {
       const errors = error.error?.errors as Record<string, string[]> | undefined;
       const first = errors ? Object.values(errors).flat()[0] : undefined;

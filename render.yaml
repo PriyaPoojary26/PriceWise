@@ -1,0 +1,25 @@
+# Render Blueprint for the PriceWise API (free plan). In Render: New > Blueprint > pick this repository.
+# Values marked "sync: false" are secrets or per-deployment settings: Render asks for them in its dashboard,
+# so they never live in this repository.
+services:
+  - type: web
+    name: pricewise-api
+    runtime: docker
+    plan: free
+    region: singapore # closest free region to India
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - backend/** # frontend-only changes don't rebuild the API
+    envVars:
+      - key: PORT # tells Render which port the container listens on (see the Dockerfile)
+        value: "8080"
+      - key: SerpApi__ApiKey
+        sync: false
+      - key: ConnectionStrings__Mongo
+        sync: false
+      - key: Cors__AllowedOrigins__0 # the Netlify site address, e.g. https://your-site.netlify.app
+        sync: false

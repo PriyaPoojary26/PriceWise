@@ -1,0 +1,22 @@
+# Netlify settings for the Angular frontend. In Netlify: Add new site > Import from Git > pick this repository;
+# everything below is picked up automatically.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist/pricewise-web/browser" # relative to base
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# The app does its own routing, so every page address serves index.html (e.g. a shared /search?q=... link).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"

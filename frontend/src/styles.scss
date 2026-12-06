@@ -791,3 +791,15 @@ app-highlight {
     align-items: flex-start;
   }
 }
+
+/* Shown only if a search is still loading after a few seconds (no timers needed). */
+.slow-hint {
+  opacity: 0;
+  animation: reveal 0.3s ease 6s forwards;
+}
+
+@keyframes reveal {
+  to {
+    opacity: 1;
+  }
+}

@@ -1,5 +1,6 @@
-// Production build. An empty apiUrl means "same site": on Netlify, /api/* is proxied to the hosted API,
-// so the browser never needs to know the API's address (and no CORS setup is needed).
+// Production build. The browser calls the API on Render directly (CORS allows the Netlify site).
+// Not proxied through Netlify: its proxy gives up after about 26 seconds, and a sleeping free Render
+// server can take longer than that to wake up and answer the first search.
 export const environment = {
-  apiUrl: '',
+  apiUrl: 'https://pricewise-api.onrender.com',
 };
