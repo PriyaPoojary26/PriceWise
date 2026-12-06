@@ -21,3 +21,6 @@ Thumbs.db
 .env
 *.env.local
 appsettings.*.local.json
+
+# Local Claude Code settings (dev-server launch config); not part of the app
+.claude/
