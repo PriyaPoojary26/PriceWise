@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
-using PriceWise.Application.Abstractions;
+using PriceWise.Application.Search;
 
 namespace PriceWise.Api.Controllers;
 
 [ApiController]
 [Route("api/stores")]
-public sealed class StoresController(IEnumerable<IPriceSource> sources) : ControllerBase
+public sealed class StoresController(SearchService search) : ControllerBase
 {
     [HttpGet]
-    [EndpointSummary("List the stores PriceWise compares")]
-    public IEnumerable<string> GetAll() => sources.Select(s => s.StoreName);
+    [EndpointSummary("List the price sources PriceWise uses (live when configured, otherwise demo stores)")]
+    public IEnumerable<string> GetAll() => search.StoreNames;
 }

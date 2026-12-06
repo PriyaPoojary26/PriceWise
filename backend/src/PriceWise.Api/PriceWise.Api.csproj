@@ -1,10 +1,18 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- Local secrets (e.g. SerpApi:ApiKey) live in %APPDATA%\Microsoft\UserSecrets\<id>, outside the repo. -->
+    <UserSecretsId>53eb0a80-afa8-46e3-bb66-326416e5b424</UserSecretsId>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\PriceWise.Application\PriceWise.Application.csproj" />
     <ProjectReference Include="..\PriceWise.Infrastructure\PriceWise.Infrastructure.csproj" />
   </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.13" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.3.1" />
   </ItemGroup>
+
 </Project>

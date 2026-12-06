@@ -14,11 +14,18 @@ public static partial class TitleNormalizer
         "black", "white", "blue", "green", "pink", "yellow", "red", "silver", "gold", "grey", "gray",
         "midnight", "starlight", "purple", "titanium", "natural", "graphite", "cream", "violet", "onyx",
         "obsidian", "silky", "bold",
+        // Shop and search-result wording ("Buy ... Online at Best Price in India").
+        "buy", "online", "at", "best", "price", "india", "offers",
     ];
 
-    // Words that make a different model when only one title has them ("Galaxy S24" vs "Galaxy S24 Ultra").
+    // Words that make a different product when only one title has them: model variants ("Galaxy S24" vs
+    // "Galaxy S24 Ultra"), accessories ("iPhone 15" vs "iPhone 15 Case") and used stock.
     private static readonly HashSet<string> VariantWords =
-        ["pro", "max", "ultra", "plus", "mini", "lite", "air", "fe", "neo", "se"];
+    [
+        "pro", "max", "ultra", "plus", "mini", "lite", "air", "fe", "neo", "se",
+        "case", "cover", "charger", "cable", "adapter", "protector", "guard", "strap", "pouch",
+        "refurbished", "renewed",
+    ];
 
     [GeneratedRegex(@"(\d+)\s*(gb|tb|mm)\b")]
     private static partial Regex UnitRegex();
@@ -39,6 +46,18 @@ public static partial class TitleNormalizer
     /// <summary>The identifying tokens of a title, in order, without filler words or colours.</summary>
     public static IReadOnlyList<string> KeyTokens(string title) =>
         Tokenize(title).Where(t => !IgnoredWords.Contains(t)).Distinct().ToList();
+
+    /// <summary>
+    /// True when a title contains every identifying word of a search. Words match by prefix ("galax" finds
+    /// "galaxy"), and longer words may span a hyphen or space ("wh-1000xm5" finds "WH1000XM5").
+    /// </summary>
+    public static bool ContainsAll(IReadOnlyList<string> titleTokens, IReadOnlyList<string> searchKeyTokens)
+    {
+        var joined = string.Concat(titleTokens);
+        return searchKeyTokens.All(q =>
+            titleTokens.Any(t => t.StartsWith(q, StringComparison.Ordinal)) ||
+            (q.Length >= 4 && joined.Contains(q, StringComparison.Ordinal)));
+    }
 
     public static bool IsVariantWord(string token) => VariantWords.Contains(token);
 

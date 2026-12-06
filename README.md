@@ -6,7 +6,7 @@ When you want to buy something online, the first question is *"where is it cheap
 searching Amazon, Flipkart, Croma and others one by one. PriceWise searches them all at once, recognises the
 same product across stores even when each store words it differently, and highlights the best deal.
 
-> Status: backend complete (demo data). Angular frontend coming next.
+> Status: backend and Angular frontend complete (demo data). Deployment coming next.
 
 ## Features
 
@@ -23,6 +23,7 @@ same product across stores even when each store words it differently, and highli
 
 | Layer | Tech |
 |---|---|
+| Frontend | Angular 22 (standalone components, signals, lazy-loaded routes), SCSS, Vitest |
 | API | ASP.NET Core Web API with controllers, .NET 10 |
 | Architecture | Clean architecture (Domain, Application, Infrastructure, Api) with MVC-style controllers in the Api layer |
 | Database | MongoDB (optional; in-memory store when not configured) |
@@ -88,8 +89,15 @@ backend/
 ├─ tests/PriceWise.Tests/        xUnit tests
 ├─ Dockerfile
 └─ global.json                   pins .NET 10 SDK, enables the new test runner
+frontend/src/app/
+├─ core/                         API models and PriceApi (the only code that calls the API)
+├─ pages/                        home, search results, product comparison, not found (lazy-loaded)
+└─ shared/                       search box, product card, ₹ formatting pipe
 docker-compose.yml               API + MongoDB for local development
 ```
+
+The frontend keeps the search in the URL (`/search?q=iphone&sort=PriceLowToHigh`), so results can be bookmarked
+and shared, and the back button works as expected.
 
 ## API
 
@@ -112,11 +120,24 @@ dotnet run --project src/PriceWise.Api
 
 Open http://localhost:5080/swagger and try a search such as `iphone 15`, `galaxy`, `apple` or `sony`.
 
+Then, in a second terminal, start the frontend (requires Node 20.19+, 22.12+ or 24):
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+Open http://localhost:4200.
+
 Run the tests:
 
 ```bash
 cd backend
 dotnet test --solution PriceWise.slnx
+
+cd ../frontend
+npm test -- --watch=false
 ```
 
 With Docker (API + MongoDB):
@@ -134,17 +155,39 @@ Then open http://localhost:8080/swagger.
 | `ConnectionStrings__Mongo` | MongoDB connection string; empty means in-memory | empty |
 | `Mongo__Database` | MongoDB database name | `pricewise` |
 | `Cors__AllowedOrigins__0` | Frontend origin allowed to call the API | `http://localhost:4200` |
+| `SerpApi__ApiKey` | SerpApi key for live Google Shopping prices; empty means demo data | empty |
+| `SerpApi__DailyLimit` | Most live searches per day | `8` |
+| `Search__CacheHours` | How long search results are reused | `6` |
 
-## Demo data
+## Live prices and demo data
 
-Store results currently come from mock adapters with a small demo catalog (13 products, 4 stores), so the
-project runs with no API keys and no cost. Prices are illustrative only, and "view at store" links go to each
-store's search page. Real data sources plug in behind `IPriceSource`.
+**Live:** with a [SerpApi](https://serpapi.com) key, searches use **Google results for India**. One call returns
+the product pages of many stores (Flipkart, Amazon, Vijay Sales, Croma and more) with the price, rating and stock
+Google shows for each, and a direct link to the store. Google Shopping is used only as a backup when the web search
+finds no priced listing, because it often returns unrelated "suggested" products. Listings that don't contain every
+word of the search are filtered out. The free plan (about 250 searches a month) is protected by:
+
+- a **6-hour cache**, so repeated searches cost nothing
+- a **daily limit** (default 8 live searches a day), so a burst of traffic can't use up the month
+- the existing per-user **rate limit**
+
+**Demo:** with no key, or when the daily limit is reached or the API is down, the app falls back to mock adapters
+with a small demo catalog (13 products, 4 stores) and shows a "demo data" banner. The site never breaks and never
+costs money.
+
+Set the key locally with user-secrets (stored outside the repo):
+
+```bash
+cd backend
+dotnet user-secrets set "SerpApi:ApiKey" "<your key>" --project src/PriceWise.Api
+```
+
+In production, set the `SerpApi__ApiKey` environment variable on the host. Never commit the key.
 
 ## Roadmap
 
 - [x] Backend: search, matching, caching, MongoDB, tests, Docker
-- [ ] Angular frontend (search, results, product comparison page)
+- [x] Angular frontend (search, results, product comparison page)
 - [ ] Deploy: API on Render, MongoDB Atlas, frontend on Netlify
 - [ ] Price history in PostgreSQL + chart
 - [ ] Price-drop email alerts

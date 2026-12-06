@@ -22,4 +22,7 @@ public sealed record SearchResult
     public required IReadOnlyList<SourceStatus> Sources { get; init; }
     public DateTimeOffset FetchedAt { get; init; }
     public bool FromCache { get; init; }
+
+    /// <summary>True when results are simulated because no live source answered.</summary>
+    public bool IsDemo { get; init; }
 }

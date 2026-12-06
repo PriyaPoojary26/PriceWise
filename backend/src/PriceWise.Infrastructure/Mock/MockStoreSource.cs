@@ -12,6 +12,8 @@ public sealed class MockStoreSource(MockStoreProfile profile) : IPriceSource
 {
     public string StoreName => profile.Name;
 
+    public bool IsDemo => true;
+
     public async Task<IReadOnlyList<Offer>> SearchAsync(string query, CancellationToken ct)
     {
         await Task.Delay(profile.LatencyMs, ct);

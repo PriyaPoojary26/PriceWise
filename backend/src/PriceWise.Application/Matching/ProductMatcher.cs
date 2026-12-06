@@ -12,18 +12,25 @@ public sealed class ProductMatcher
 {
     public const double SimilarityThreshold = 0.6;
 
-    public IReadOnlyList<Product> Group(IEnumerable<Offer> offers)
+    /// <summary>
+    /// Groups offers into products. When the search is given, two titles that both contain every word of the
+    /// search (and don't conflict) are the same product even if their marketing text differs, e.g.
+    /// "realme Buds T200x with 25dB ANC" and "realme Buds T200x True Wireless Earbuds with 12.4mm drivers".
+    /// </summary>
+    public IReadOnlyList<Product> Group(IEnumerable<Offer> offers, string? query = null)
     {
+        var searchTokens = query is null ? [] : TitleNormalizer.KeyTokens(query);
         var clusters = new List<Cluster>();
 
         foreach (var offer in offers)
         {
             var tokens = TitleNormalizer.KeyTokens(offer.Title);
             var tokenSet = tokens.ToHashSet();
+            var anchored = searchTokens.Count > 0 && TitleNormalizer.ContainsAll(tokens, searchTokens);
 
             var match = clusters
                 .Where(c => !Conflicts(c.TokenSet, tokenSet))
-                .Select(c => (Cluster: c, Score: Jaccard(c.TokenSet, tokenSet)))
+                .Select(c => (Cluster: c, Score: anchored && c.Anchored ? 1 : Jaccard(c.TokenSet, tokenSet)))
                 .Where(x => x.Score >= SimilarityThreshold)
                 .OrderByDescending(x => x.Score)
                 .Select(x => x.Cluster)
@@ -31,7 +38,7 @@ public sealed class ProductMatcher
 
             if (match is null)
             {
-                clusters.Add(new Cluster(tokens, tokenSet, [offer]));
+                clusters.Add(new Cluster(tokens, tokenSet, anchored, [offer]));
             }
             else
             {
@@ -79,5 +86,5 @@ public sealed class ProductMatcher
         };
     }
 
-    private sealed record Cluster(IReadOnlyList<string> Tokens, HashSet<string> TokenSet, List<Offer> Offers);
+    private sealed record Cluster(IReadOnlyList<string> Tokens, HashSet<string> TokenSet, bool Anchored, List<Offer> Offers);
 }

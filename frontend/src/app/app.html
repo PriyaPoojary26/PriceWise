@@ -1,0 +1,26 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" routerLink="/" aria-label="PriceWise home">
+      <span class="logo-mark" aria-hidden="true">₹</span>PriceWise
+    </a>
+    @if (!isHome()) {
+      <app-search-box [compact]="true" [initial]="currentQuery()" />
+    }
+  </div>
+</header>
+
+<main id="main" class="container">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="muted small">
+      Portfolio project. Live prices come from Google search results via SerpApi and may be a few hours old;
+      results marked “demo” are simulated. Always check the final price on the store’s site.
+      <a href="https://github.com/PriyaPoojary26/PriceWise" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+    </p>
+  </div>
+</footer>

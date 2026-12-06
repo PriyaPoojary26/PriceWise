@@ -62,6 +62,33 @@ public class ProductMatcherTests
         Assert.Equal(26_990 - 26_490, product.Savings);
     }
 
+    [Fact]
+    public void Titles_with_different_marketing_text_group_when_both_contain_the_search()
+    {
+        var offers = new[]
+        {
+            Offer("Flipkart", "realme Buds T200x with 25dB ANC,12.4mm Dynamic", 1_598),
+            Offer("Vijay Sales", "realme Buds T200x True Wireless Earbuds with 12.4mm Bass Drivers Quad Mic", 1_899),
+            Offer("Zepto", "realme Buds T200x Moonlight White", 1_899),
+        };
+
+        Assert.Equal(3, _matcher.Group(offers).Count); // too different without the search to anchor them
+        Assert.Equal(3, Assert.Single(_matcher.Group(offers, "realme Buds T200x")).Offers.Count);
+    }
+
+    [Fact]
+    public void Accessories_and_variants_stay_separate_even_when_they_contain_the_search()
+    {
+        var products = _matcher.Group(
+        [
+            Offer("Amazon", "Samsung Galaxy S24 5G", 64_999),
+            Offer("Flipkart", "Samsung Galaxy S24 FE 5G", 39_999),
+            Offer("Croma", "Samsung Galaxy S24 Back Case Cover", 499),
+        ], "galaxy s24");
+
+        Assert.Equal(3, products.Count);
+    }
+
     private static Offer Offer(string store, string title, decimal price, bool inStock = true) => new()
     {
         Store = store,
