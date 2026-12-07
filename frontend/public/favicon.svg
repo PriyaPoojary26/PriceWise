@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- PriceWise mark: the rupee sign on the brand indigo, same as the header logo. Drawn as lines, not text,
+       so it looks the same on every device whatever fonts are installed. -->
+  <rect width="32" height="32" rx="7" fill="#4f46e5"/>
+  <path d="M9.5 7.5H22.5M9.5 12.5H22.5M9.5 7.5H13.5a5 5 0 0 1 0 10H9.5L20 25.5"
+        fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

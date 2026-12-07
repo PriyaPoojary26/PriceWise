@@ -101,7 +101,8 @@ public sealed partial class SerpApiGoogleSource(HttpClient http, IOptions<SerpAp
 
     /// <summary>
     /// Maps Google web results ("organic_results") to offers. Only results where Google shows a price (store
-    /// product pages) are kept; reviews, videos and comparison articles have none and are skipped.
+    /// product pages) are kept; reviews and videos have none and are skipped. Price trackers and comparison sites can
+    /// show a price but sell nothing, so they are skipped too (see <see cref="IsNotAStore"/>).
     /// </summary>
     public static IReadOnlyList<Offer> ParseWebResults(JsonElement root)
     {
@@ -115,7 +116,8 @@ public sealed partial class SerpApiGoogleSource(HttpClient http, IOptions<SerpAp
         {
             var title = GetString(item, "title");
             var link = GetString(item, "link");
-            if (string.IsNullOrWhiteSpace(title) || link is null || FindPriceFacts(item) is not { } facts)
+            if (string.IsNullOrWhiteSpace(title) || link is null || FindPriceFacts(item) is not { } facts
+                || IsNotAStore(link, GetString(item, "source")))
             {
                 continue;
             }
@@ -163,7 +165,8 @@ public sealed partial class SerpApiGoogleSource(HttpClient http, IOptions<SerpAp
         {
             var title = GetString(item, "title");
             var price = GetDecimal(item, "extracted_price");
-            if (string.IsNullOrWhiteSpace(title) || price is null or <= 0)
+            if (string.IsNullOrWhiteSpace(title) || price is null or <= 0
+                || IsNotAStore(GetString(item, "link"), GetString(item, "source")))
             {
                 continue;
             }
@@ -184,6 +187,34 @@ public sealed partial class SerpApiGoogleSource(HttpClient http, IOptions<SerpAp
         }
 
         return Deduplicate(offers);
+    }
+
+    // Price trackers, comparison sites and deal forums show a price in Google results but sell nothing.
+    private static readonly string[] NonStoreDomains =
+    [
+        "pricehistoryapp.com", "pricehistory.in", "pricehistory.app", "smartprix.com", "mysmartprice.com",
+        "91mobiles.com", "pricebaba.com", "pricee.com", "compareraja.in", "buyhatke.com", "pricedekho.com",
+        "gadgets360.com", "gadgetsnow.com", "desidime.com", "keepa.com", "camelcamelcamel.com", "pricetracker.in",
+    ];
+
+    // The same sites by name (Google Shopping gives a source name like "Smartprix", not always a link).
+    private static readonly HashSet<string> NonStoreNames =
+        NonStoreDomains.Select(d => d.Split('.')[0]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>True for a price tracker or comparison site, identified by its link or its source name.</summary>
+    public static bool IsNotAStore(string? link, string? source)
+    {
+        if (Uri.TryCreate(link, UriKind.Absolute, out var uri))
+        {
+            var host = uri.Host.ToLowerInvariant();
+            if (NonStoreDomains.Any(d => host == d || host.EndsWith("." + d, StringComparison.Ordinal)))
+            {
+                return true;
+            }
+        }
+
+        var name = new string((source ?? "").Split(" - ", 2)[0].Split('.')[0].Where(char.IsLetterOrDigit).ToArray());
+        return NonStoreNames.Contains(name);
     }
 
     /// <summary>

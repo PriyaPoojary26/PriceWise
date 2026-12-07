@@ -24,7 +24,10 @@ public class SerpApiGoogleSourceTests
               "rich_snippet": { "top": { "detected_extensions": { "rating": 4.8, "reviews": 785, "price": 1899.0 },
                                          "extensions": ["₹1,899.00", "Out of stock"] } } },
             { "title": "realme Buds T200x with ANC & App Support Heavy Testing", "source": "YouTube · Mr LazyTech",
-              "link": "https://www.youtube.com/watch?v=x" }
+              "link": "https://www.youtube.com/watch?v=x" },
+            { "title": "realme Buds T200x Price History & Price Drop Alerts", "source": "Pricehistoryapp",
+              "link": "https://pricehistoryapp.com/product/realme-buds-t200x",
+              "rich_snippet": { "top": { "detected_extensions": { "rating": 4.0, "reviews": 29, "price": 1499.0 } } } }
           ]
         }
         """;
@@ -52,7 +55,7 @@ public class SerpApiGoogleSourceTests
 
         var offers = await source.SearchAsync("realme buds t200x", CancellationToken.None);
 
-        // Amazon shows no price and YouTube is a video, so both are skipped.
+        // Amazon shows no price, YouTube is a video and Pricehistoryapp is a price tracker, so all three are skipped.
         Assert.Equal(["Flipkart", "Vijay Sales"], offers.Select(o => o.Store));
         var flipkart = offers[0];
         Assert.Equal("realme Buds T200x with 25dB ANC,12.4mm Dynamic", flipkart.Title);
@@ -151,6 +154,34 @@ public class SerpApiGoogleSourceTests
     [InlineData(null, "Other store")]
     public void Store_names_are_shown_as_shoppers_know_them(string? source, string expected) =>
         Assert.Equal(expected, SerpApiGoogleSource.NormalizeStore(source));
+
+    [Theory]
+    [InlineData("https://pricehistoryapp.com/product/x", "Pricehistoryapp", true)]
+    [InlineData("https://www.smartprix.com/mobiles/x", "Smartprix", true)]
+    [InlineData("https://m.91mobiles.com/x", null, true)] // subdomain of a tracker
+    [InlineData(null, "MySmartPrice", true)] // Google Shopping may give only the name
+    [InlineData(null, "Price History App", true)]
+    [InlineData("https://www.flipkart.com/p/1", "Flipkart", false)]
+    [InlineData("https://www.amazon.in/dp/1", "Amazon.in", false)]
+    [InlineData("https://notsmartprix.com/x", "Some Store", false)] // only the exact site or its subdomains
+    [InlineData(null, null, false)]
+    public void Price_trackers_and_comparison_sites_are_not_stores(string? link, string? source, bool expected) =>
+        Assert.Equal(expected, SerpApiGoogleSource.IsNotAStore(link, source));
+
+    [Fact]
+    public async Task Shopping_results_from_comparison_sites_are_skipped()
+    {
+        const string response = """
+            { "shopping_results": [
+                { "title": "Apple iPhone 15 (128 GB)", "source": "Smartprix", "extracted_price": 52999 },
+                { "title": "Apple iPhone 15 (128 GB)", "source": "Croma", "extracted_price": 64990 } ] }
+            """;
+        var (source, _) = Create(new() { ["google"] = (HttpStatusCode.OK, EmptyWeb), ["google_shopping"] = (HttpStatusCode.OK, response) });
+
+        var offers = await source.SearchAsync("iphone 15", CancellationToken.None);
+
+        Assert.Equal(["Croma"], offers.Select(o => o.Store));
+    }
 
     [Theory]
     [InlineData("Buy realme Buds T200x with 25dB ANC,12.4mm Dynamic ...", "realme Buds T200x with 25dB ANC,12.4mm Dynamic")]
