@@ -3,7 +3,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { PriceApi, describeError } from '../core/price-api';
-import { Offer, Product, describeProduct } from '../core/models';
+import { Offer, Product, describeProduct, offerLinkText } from '../core/models';
 import { InrPipe } from '../shared/inr.pipe';
 import { ProductThumb } from '../shared/product-thumb';
 import { Highlight } from '../shared/highlight';
@@ -68,7 +68,7 @@ type ProductState =
                 <p class="savings">You save {{ p.savings | inr }} vs. the most expensive store</p>
               }
               <a class="button" [href]="best.url" target="_blank" rel="noopener noreferrer">
-                Go to {{ best.store }} ↗
+                {{ linkText(best, 'Go to') }} ↗
               </a>
             </div>
           </section>
@@ -124,7 +124,7 @@ type ProductState =
                     </td>
                     <td>
                       <a [href]="offer.url" target="_blank" rel="noopener noreferrer"
-                        [attr.aria-label]="'View on ' + offer.store + ' (opens in a new tab)'">View ↗</a>
+                        [attr.aria-label]="linkText(offer, 'View on') + ' (opens in a new tab)'">View ↗</a>
                     </td>
                   </tr>
                 }
@@ -169,6 +169,7 @@ export class ProductPage {
   );
 
   protected readonly subtitle = describeProduct;
+  protected readonly linkText = offerLinkText;
 
   /** One store can list a product more than once, so the best offer is matched on more than the store name. */
   protected isBest(offer: Offer, product: Product): boolean {

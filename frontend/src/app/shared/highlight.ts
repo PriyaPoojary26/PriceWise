@@ -11,7 +11,8 @@ export interface TextPart {
  * space, so "wh-1000xm5" marks "WH1000XM5" and the other way round.
  */
 export function splitByQuery(text: string, query: string | null | undefined): TextPart[] {
-  const parts = (query ?? '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  // Words, with decimals like "1.43" kept whole so the dot is marked too.
+  const parts = (query ?? '').toLowerCase().match(/\d+(?:\.\d+)+|[a-z0-9]+/g) ?? [];
   // Neighbouring words joined too, so "wh-1000xm5" also marks "WH1000XM5" as one word.
   const joins = parts.flatMap((_, i) => parts.slice(i + 1).map((__, j) => parts.slice(i, i + j + 2).join('')));
   const words = [...new Set([...parts, ...joins])]

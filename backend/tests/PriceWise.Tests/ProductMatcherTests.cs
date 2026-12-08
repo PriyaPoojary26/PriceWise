@@ -89,6 +89,37 @@ public class ProductMatcherTests
         Assert.Equal(3, products.Count);
     }
 
+    [Fact]
+    public void A_descriptive_search_keeps_different_models_apart()
+    {
+        // Real Google Shopping titles for "boAt smartwatch with 1.43 AMOLED Display": every title contains every
+        // searched word, yet they are four different watches.
+        var products = _matcher.Group(
+        [
+            Offer("BoAt", "boAt Ultima Prime 1.43 Inch AMOLED Display", 1_799),
+            Offer("Shopy Vision", "boAt Ultima Prime Smartwatch with 1.43\" AMOLED Display - Forest Green", 1_899),
+            Offer("Swapna Infotech", "boAt Ultima Prime Smartwatch with 1.43\" AMOLED Display", 2_199),
+            Offer("Nalanda Enterprises", "boAt Ultima Summit | Smartwatch with 1.43\" AMOLED Display, Cloud Watch Faces, Emergency SO", 2_799),
+            Offer("BoAt", "boAt Ultima Aeris 1.43” AMOLED Display 1000 Nits Brightness", 3_099),
+            Offer("Amazon", "boAt Valour Watch 1 R AI Smart Habit Builder 1.43\" 3D Immersive AMOLED Display", 3_999),
+        ], "boAt smartwatch with 1.43 AMOLED Display");
+
+        Assert.Equal(4, products.Count);
+        var prime = products.Single(p => p.Title.Contains("Prime"));
+        Assert.Equal(["BoAt", "Shopy Vision", "Swapna Infotech"], prime.Offers.Select(o => o.Store));
+        Assert.DoesNotContain(prime.Offers, o => o.Store == "Amazon");
+    }
+
+    [Theory]
+    [InlineData("realme Buds T200x", true)]
+    [InlineData("sony wh-1000xm5", true)]
+    [InlineData("galaxy s24", true)]
+    [InlineData("iPhone 15", true)]
+    [InlineData("boAt smartwatch with 1.43 AMOLED Display", false)]
+    [InlineData("macbook air", false)]
+    public void Knows_when_a_search_names_a_model(string query, bool expected) =>
+        Assert.Equal(expected, TitleNormalizer.NamesAModel(TitleNormalizer.KeyTokens(query)));
+
     private static Offer Offer(string store, string title, decimal price, bool inStock = true) => new()
     {
         Store = store,

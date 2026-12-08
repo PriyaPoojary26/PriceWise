@@ -59,6 +59,15 @@ public static partial class TitleNormalizer
             (q.Length >= 4 && joined.Contains(q, StringComparison.Ordinal)));
     }
 
+    /// <summary>
+    /// True when a search points at one model rather than describing a kind of product: it has a model code
+    /// mixing letters and digits ("t200x", "s24", "1000xm5"), or it is a short name with a number ("iPhone 15",
+    /// "Pixel 9"). "boAt smartwatch with 1.43 AMOLED display" only describes, so it is not a model.
+    /// </summary>
+    public static bool NamesAModel(IReadOnlyList<string> searchKeyTokens) =>
+        searchKeyTokens.Any(t => t.Any(char.IsLetter) && t.Any(char.IsDigit)) ||
+        (searchKeyTokens.Count <= 3 && searchKeyTokens.Any(t => t.All(char.IsDigit)));
+
     public static bool IsVariantWord(string token) => VariantWords.Contains(token);
 
     public static bool IsStorage(string token) => StorageRegex().IsMatch(token);

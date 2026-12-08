@@ -13,13 +13,19 @@ public sealed class ProductMatcher
     public const double SimilarityThreshold = 0.6;
 
     /// <summary>
-    /// Groups offers into products. When the search is given, two titles that both contain every word of the
-    /// search (and don't conflict) are the same product even if their marketing text differs, e.g.
+    /// Groups offers into products. When the search names a model, two titles that both contain every word of
+    /// the search (and don't conflict) are the same product even if their marketing text differs, e.g.
     /// "realme Buds T200x with 25dB ANC" and "realme Buds T200x True Wireless Earbuds with 12.4mm drivers".
+    /// A descriptive search ("boAt smartwatch with 1.43 AMOLED display") matches many different models, so
+    /// those are grouped by title similarity only.
     /// </summary>
     public IReadOnlyList<Product> Group(IEnumerable<Offer> offers, string? query = null)
     {
         var searchTokens = query is null ? [] : TitleNormalizer.KeyTokens(query);
+        if (!TitleNormalizer.NamesAModel(searchTokens))
+        {
+            searchTokens = [];
+        }
         var clusters = new List<Cluster>();
 
         foreach (var offer in offers)

@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Product, describeProduct } from '../core/models';
+import { Product, describeProduct, offerLinkText } from '../core/models';
 import { Highlight } from './highlight';
 import { InrPipe } from './inr.pipe';
 import { ProductThumb } from './product-thumb';
@@ -52,7 +52,7 @@ import { ProductThumb } from './product-thumb';
         }
         @if (featured() && p.bestOffer; as best) {
           <a class="button" [href]="best.url" target="_blank" rel="noopener noreferrer">
-            Buy at {{ best.store }} ↗
+            {{ linkText(best, 'Buy at') }} ↗
           </a>
         }
         <a class="button secondary" [routerLink]="['/product', p.id]" [queryParams]="{ q: query() || null }">
@@ -69,6 +69,7 @@ export class ProductCard {
   readonly featured = input(false);
 
   protected readonly subtitle = computed(() => describeProduct(this.product()));
+  protected readonly linkText = offerLinkText;
 
   protected readonly offersByPrice = computed(() =>
     [...this.product().offers].sort((a, b) => a.price - b.price),

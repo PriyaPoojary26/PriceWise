@@ -63,6 +63,23 @@ export interface SearchResult {
   isDemo: boolean;
 }
 
+/**
+ * True when a link opens Google rather than the store. Google Shopping results don't always include the
+ * store's own link, so the button must not promise to take the user to the store.
+ */
+export function isGoogleLink(url: string): boolean {
+  try {
+    return /(^|\.)google\.[a-z.]+$/i.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** Button text for an offer's link: "Buy at Flipkart", or "View on Google" when the link goes to Google. */
+export function offerLinkText(offer: Pick<Offer, 'store' | 'url'>, action: string): string {
+  return isGoogleLink(offer.url) ? 'View on Google' : `${action} ${offer.store}`;
+}
+
 /** "Apple · Mobiles", leaving out whichever parts a store didn't provide. */
 export function describeProduct(product: Pick<Product, 'brand' | 'category'>): string {
   return [product.brand, product.category].filter(Boolean).join(' · ');

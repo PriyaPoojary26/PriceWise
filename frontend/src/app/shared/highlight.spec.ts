@@ -21,6 +21,14 @@ describe('splitByQuery', () => {
     expect(marked('Sony WH-1000XM5 Black', 'wh1000xm5')).toEqual(['WH-1000XM5']);
   });
 
+  it('marks a decimal like 1.43 as one word', () => {
+    expect(marked('boAt Ultima Prime 1.43 Inch AMOLED Display', 'boat 1.43 amoled')).toEqual([
+      'boAt',
+      '1.43',
+      'AMOLED',
+    ]);
+  });
+
   it('marks nothing without a search', () => {
     expect(splitByQuery('Galaxy S24', '')).toEqual([{ text: 'Galaxy S24', match: false }]);
   });
