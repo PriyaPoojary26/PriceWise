@@ -1,0 +1,7 @@
+# Search pages can trigger a live price lookup, which uses the limited free SerpApi quota,
+# and product pages are short-lived price snapshots. Only the home page is worth indexing.
+User-agent: *
+Disallow: /search
+Disallow: /product/
+
+Sitemap: https://pricewise-in.netlify.app/sitemap.xml
